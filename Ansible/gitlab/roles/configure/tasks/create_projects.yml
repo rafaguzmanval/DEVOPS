@@ -14,6 +14,5 @@
   register: create_projects_result
   failed_when:
     - create_projects_result.status != 201
-    - "'has already been taken' not in create_projects_result.content"
-  ignore_errors: yes
+    - "'has already been taken' not in (create_projects_result.content | default(''))"
   when: gitlab_projects_list | length > 0
