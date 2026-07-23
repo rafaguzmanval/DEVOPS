@@ -1,0 +1,13 @@
+---
+- name: GitLab Management
+  hosts: "{{ host | default('gitlab') }}"
+  become: true
+  roles:
+    - role: setup
+      when: role_to_execute | default('setup') == 'setup'
+    - role: configure
+      when: role_to_execute == 'configure'
+    - role: setup_runner
+      when: role_to_execute == 'setup_runner'
+    - role: backup
+      when: role_to_execute == 'backup'

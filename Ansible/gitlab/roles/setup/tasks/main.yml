@@ -1,0 +1,8 @@
+---
+- name: Setup GitLab CE
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - install_docker.yml
+    - install_python.yml
+    - prepare_configs.yml
+    - deploy_compose.yml

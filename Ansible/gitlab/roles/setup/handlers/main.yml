@@ -1,0 +1,5 @@
+---
+- name: Restart GitLab
+  community.docker.docker_container:
+    name: "{{ gitlab_container_name }}"
+    state: restarted
