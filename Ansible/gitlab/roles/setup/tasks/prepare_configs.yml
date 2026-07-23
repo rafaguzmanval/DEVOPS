@@ -1,0 +1,16 @@
+---
+- name: Create GitLab directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ gitlab_config_dir }}"
+    - "{{ gitlab_logs_dir }}"
+    - "{{ gitlab_data_dir }}"
+
+- name: Generate Docker Compose template
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ gitlab_compose_dir }}/docker-compose.yml"
+    mode: '0644'

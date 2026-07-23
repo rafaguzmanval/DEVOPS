@@ -1,0 +1,41 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.require_version ">= 2.0.0"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.define "gitlab-server" do |gitlab|
+    gitlab.vm.hostname = "gitlab-server"
+
+    gitlab.vm.network "private_network", type: "dhcp"
+    gitlab.vm.network "forwarded_port", guest: 80, host: 80, auto_correct: true
+    gitlab.vm.network "forwarded_port", guest: 443, host: 443, auto_correct: true
+    gitlab.vm.network "forwarded_port", guest: 22, host: 2222, auto_correct: true
+
+    gitlab.vm.provider "libvirt" do |vb|
+      vb.memory = "8192"
+      vb.cpus = 4
+      vb.nested = true
+      vb.disk_bus = "virtio"
+    end
+
+    gitlab.vm.provision "ansible" do |ansible|
+      ansible.playbook = "gitlab.yml"
+      ansible.verbose = "-vv"
+      ansible.host_key_checking = false
+      ansible.become = true
+      ansible.extra_vars = {
+        host: "all",
+        role_to_execute: "setup"
+      }
+    end
+  end
+
+  config.vm.boot_timeout = 600
+  config.ssh.insert_key = false
+  config.ssh.shell = "bash -c 'BASH_ENV=/etc/profile exec bash'"
+end
