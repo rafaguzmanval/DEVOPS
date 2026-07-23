@@ -8,4 +8,5 @@
     body_format: json
     body: "{{ gitlab_settings }}"
     status_code: 200
+  no_log: true
   when: gitlab_settings | length > 0

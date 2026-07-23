@@ -4,3 +4,4 @@ gitlab_users_list: []
 gitlab_projects_list: []
 gitlab_groups_list: []
 gitlab_settings: {}
+skipped_tasks: []

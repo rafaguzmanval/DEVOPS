@@ -1,3 +1,8 @@
+- name: Validate admin token
+  ansible.builtin.fail:
+    msg: "gitlab_admin_token is required for configure role"
+  when: gitlab_admin_token | length == 0
+
 - name: Configure GitLab
   ansible.builtin.include_tasks: "{{ item }}"
   when: item is not in skipped_tasks | default([])
@@ -6,3 +11,8 @@
     - create_groups.yml
     - create_projects.yml
     - configure_settings.yml
+  tags:
+    - users
+    - groups
+    - projects
+    - settings
