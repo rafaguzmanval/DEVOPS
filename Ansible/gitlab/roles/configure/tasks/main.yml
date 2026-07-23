@@ -3,6 +3,6 @@
   when: item is not in skipped_tasks | default([])
   loop:
     - create_users.yml
-    - create_projects.yml
     - create_groups.yml
+    - create_projects.yml
     - configure_settings.yml

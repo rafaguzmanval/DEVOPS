@@ -19,7 +19,6 @@
   register: create_users_result
   failed_when:
     - create_users_result.status != 201
-    - "'has already been taken' not in create_users_result.content"
-    - "'already exists' not in create_users_result.content"
-  ignore_errors: yes
+    - "'has already been taken' not in (create_users_result.content | default(''))"
+    - "'already exists' not in (create_users_result.content | default(''))"
   when: gitlab_users_list | length > 0
