@@ -20,7 +20,7 @@
     - name: Capture GitLab container logs on failure
       ansible.builtin.shell: "docker compose -f {{ gitlab_compose_dir }}/docker-compose.yml logs"
       register: container_logs
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Display container logs
       ansible.builtin.debug:
@@ -36,25 +36,26 @@
     state: present
     timeout: 600
   register: password_file_check
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: Read GitLab root password
   ansible.builtin.slurp:
     src: "{{ gitlab_config_dir }}/initial_root_password"
   register: gitlab_password_file
   when: password_file_check.path is defined
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: Extract GitLab root password
   ansible.builtin.set_fact:
     gitlab_root_password: "{{ (gitlab_password_file['content'] | b64decode).split('\n') | select('match', '^Password:') | first | regex_replace('^Password:\\s*', '') }}"
   when: gitlab_password_file.content is defined
+  no_log: true
 
 - name: SHOW INITIAL GITLAB ROOT PASSWORD
   ansible.builtin.debug:
     msg:
       - "========================================================"
-      - "INITIAL GITLAB ROOT PASSWORD saved to ./gitlab_root_password.txt"
+      - "INITIAL GITLAB ROOT PASSWORD saved to {{ playbook_dir }}/gitlab_root_password.txt"
       - "First 4 chars: {{ gitlab_root_password[:4] }}..."
       - "========================================================"
   when: gitlab_root_password is defined
@@ -62,7 +63,7 @@
 - name: Save GitLab root password to local file
   ansible.builtin.copy:
     content: "{{ gitlab_root_password }}"
-    dest: "./gitlab_root_password.txt"
+    dest: "{{ playbook_dir }}/gitlab_root_password.txt"
     mode: '0600'
   delegate_to: localhost
   become: false
