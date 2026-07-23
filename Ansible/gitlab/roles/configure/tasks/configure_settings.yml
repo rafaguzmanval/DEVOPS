@@ -1,0 +1,11 @@
+- name: Configure GitLab application settings
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/application/settings"
+    method: PUT
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ gitlab_settings }}"
+    status_code: 200
+  when: gitlab_settings | length > 0

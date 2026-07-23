@@ -1,0 +1,19 @@
+- name: Create GitLab groups
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/groups"
+    method: POST
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ item }}"
+    status_code: 201
+  loop: "{{ gitlab_groups_list }}"
+  loop_control:
+    label: "{{ item.name | default(item.path) }}"
+  register: create_groups_result
+  failed_when:
+    - create_groups_result.status != 201
+    - "'has already been taken' not in create_groups_result.content"
+  ignore_errors: yes
+  when: gitlab_groups_list | length > 0

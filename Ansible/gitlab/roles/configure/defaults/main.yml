@@ -1,0 +1,6 @@
+gitlab_api_url: "http://localhost/api/v4"
+gitlab_admin_token: ""
+gitlab_users_list: []
+gitlab_projects_list: []
+gitlab_groups_list: []
+gitlab_settings: {}
