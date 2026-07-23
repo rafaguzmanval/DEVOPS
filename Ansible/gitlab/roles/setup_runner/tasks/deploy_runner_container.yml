@@ -13,3 +13,11 @@
     volumes:
       - "{{ gitlab_runner_config_dir }}:/etc/gitlab-runner"
       - "/var/run/docker.sock:/var/run/docker.sock"
+
+- name: Wait for GitLab Runner container to be ready
+  community.docker.docker_container_info:
+    name: "{{ gitlab_runner_container_name }}"
+  register: runner_info
+  retries: 10
+  delay: 3
+  until: runner_info.exists

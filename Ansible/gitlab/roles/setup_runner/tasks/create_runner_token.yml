@@ -15,3 +15,8 @@
       access_level: not_protected
     status_code: 201
   register: create_runner_result
+
+- name: Extract runner token and ID from API response
+  ansible.builtin.set_fact:
+    gitlab_runner_token: "{{ create_runner_result.json.token }}"
+    gitlab_runner_id: "{{ create_runner_result.json.id }}"
