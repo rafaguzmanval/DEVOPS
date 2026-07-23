@@ -6,5 +6,12 @@
     mode: '0640'
   loop:
     - gitlab.rb
-    - gitlab-secrets.json
+  ignore_errors: yes
+
+- name: Copy GitLab secrets file
+  ansible.builtin.copy:
+    src: "{{ gitlab_config_dir }}/gitlab-secrets.json"
+    dest: "{{ gitlab_config_backup_dir }}/gitlab-secrets.json"
+    remote_src: yes
+    mode: '0600'
   ignore_errors: yes

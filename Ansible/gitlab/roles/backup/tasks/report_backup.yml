@@ -1,8 +1,13 @@
-- name: Report backup completion
+- name: Report backup result
   ansible.builtin.debug:
     msg:
       - "========================================================"
-      - "GITLAB BACKUP COMPLETED"
+      - "GITLAB BACKUP {{ 'COMPLETED' if (backup_result.rc is defined and backup_result.rc == 0) else 'FAILED' }}"
       - "Application backup: {{ gitlab_backup_dir }}"
       - "Config backup: {{ gitlab_config_backup_dir }}"
       - "========================================================"
+
+- name: Fail if backup did not succeed
+  ansible.builtin.fail:
+    msg: "GitLab backup failed with exit code {{ backup_result.rc }}"
+  when: backup_result.rc is defined and backup_result.rc != 0
