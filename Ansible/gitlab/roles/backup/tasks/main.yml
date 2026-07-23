@@ -6,3 +6,5 @@
     - backup_application.yml
     - backup_config.yml
     - report_backup.yml
+  tags:
+    - backup

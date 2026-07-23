@@ -3,14 +3,19 @@
     container: "{{ gitlab_container_name }}"
     command: gitlab-backup create
   register: backup_result
-  ignore_errors: yes
+  ignore_errors: true
+
+- name: Validate backup command completed
+  ansible.builtin.fail:
+    msg: "Backup command did not execute - container may not be running"
+  when: backup_result.rc is not defined
 
 - name: Check backup execution result
   ansible.builtin.debug:
     msg: "GitLab backup completed successfully"
-  when: backup_result.rc is defined and backup_result.rc == 0
+  when: backup_result.rc == 0
 
 - name: Backup failed
   ansible.builtin.debug:
     msg: "GitLab backup failed with exit code {{ backup_result.rc }}"
-  when: backup_result.rc is defined and backup_result.rc != 0
+  when: backup_result.rc != 0

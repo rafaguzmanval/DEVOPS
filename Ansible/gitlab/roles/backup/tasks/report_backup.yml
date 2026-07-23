@@ -2,12 +2,17 @@
   ansible.builtin.debug:
     msg:
       - "========================================================"
-      - "GITLAB BACKUP {{ 'COMPLETED' if (backup_result.rc is defined and backup_result.rc == 0) else 'FAILED' }}"
+      - "GITLAB BACKUP {{ 'COMPLETED' if backup_result.rc is defined and backup_result.rc == 0 else 'FAILED' }}"
       - "Application backup: {{ gitlab_backup_dir }}"
       - "Config backup: {{ gitlab_config_backup_dir }}"
       - "========================================================"
 
-- name: Fail if backup did not succeed
+- name: Fail if application backup did not succeed
   ansible.builtin.fail:
-    msg: "GitLab backup failed with exit code {{ backup_result.rc }}"
+    msg: "GitLab application backup failed"
   when: backup_result.rc is defined and backup_result.rc != 0
+
+- name: Fail if backup command did not execute
+  ansible.builtin.fail:
+    msg: "GitLab backup did not execute - container may not be accessible"
+  when: backup_result.rc is not defined
