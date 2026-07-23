@@ -6,3 +6,8 @@
     - install_python.yml
     - prepare_configs.yml
     - deploy_compose.yml
+  tags:
+    - docker
+    - prepare
+    - deploy
+    - compose
