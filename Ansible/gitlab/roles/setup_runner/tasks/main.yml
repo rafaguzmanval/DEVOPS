@@ -1,0 +1,14 @@
+- name: Setup GitLab Runner
+  block:
+    - name: Generate runner authentication token
+      ansible.builtin.include_tasks: create_runner_token.yml
+
+    - name: Deploy runner container
+      ansible.builtin.include_tasks: deploy_runner_container.yml
+
+    - name: Register runner
+      ansible.builtin.include_tasks: register_runner.yml
+  always:
+    - name: Ensure runner token is cleaned up
+      ansible.builtin.include_tasks: destroy_runner_token.yml
+      when: gitlab_runner_token is defined
