@@ -18,7 +18,7 @@
       until: health_result.status == 200
   rescue:
     - name: Capture GitLab container logs on failure
-      ansible.builtin.shell: "docker compose -p {{ gitlab_container_name }} logs"
+      ansible.builtin.shell: "docker compose -f {{ gitlab_compose_dir }}/docker-compose.yml logs"
       register: container_logs
       ignore_errors: yes
 
@@ -32,7 +32,7 @@
 
 - name: Wait for GitLab root password file
   ansible.builtin.wait_for:
-    path: "/etc/gitlab/initial_root_password"
+    path: "{{ gitlab_config_dir }}/initial_root_password"
     state: present
     timeout: 600
   register: password_file_check
@@ -40,7 +40,7 @@
 
 - name: Read GitLab root password
   ansible.builtin.slurp:
-    src: "/etc/gitlab/initial_root_password"
+    src: "{{ gitlab_config_dir }}/initial_root_password"
   register: gitlab_password_file
   when: password_file_check.path is defined
   ignore_errors: yes
@@ -54,8 +54,8 @@
   ansible.builtin.debug:
     msg:
       - "========================================================"
-      - "INITIAL GITLAB ROOT PASSWORD:"
-      - "{{ gitlab_root_password }}"
+      - "INITIAL GITLAB ROOT PASSWORD saved to ./gitlab_root_password.txt"
+      - "First 4 chars: {{ gitlab_root_password[:4] }}..."
       - "========================================================"
   when: gitlab_root_password is defined
 
@@ -66,4 +66,5 @@
     mode: '0600'
   delegate_to: localhost
   become: false
+  no_log: true
   when: gitlab_root_password is defined
