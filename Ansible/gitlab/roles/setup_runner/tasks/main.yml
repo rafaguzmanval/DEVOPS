@@ -12,3 +12,6 @@
     - name: Ensure runner token is cleaned up
       ansible.builtin.include_tasks: destroy_runner_token.yml
       when: gitlab_runner_token is defined
+  tags:
+    - runner
+    - docker

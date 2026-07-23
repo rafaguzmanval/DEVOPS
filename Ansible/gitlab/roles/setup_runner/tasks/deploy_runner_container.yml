@@ -20,4 +20,4 @@
   register: runner_info
   retries: 10
   delay: 3
-  until: runner_info.exists
+  until: runner_info.exists and runner_info.container.State.Running
