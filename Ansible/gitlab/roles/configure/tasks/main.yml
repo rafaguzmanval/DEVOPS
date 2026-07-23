@@ -1,0 +1,8 @@
+- name: Configure GitLab
+  ansible.builtin.include_tasks: "{{ item }}"
+  when: item is not in skipped_tasks | default([])
+  loop:
+    - create_users.yml
+    - create_projects.yml
+    - create_groups.yml
+    - configure_settings.yml

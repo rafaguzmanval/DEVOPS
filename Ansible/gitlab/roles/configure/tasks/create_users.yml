@@ -1,0 +1,25 @@
+- name: Validate users configuration
+  ansible.builtin.fail:
+    msg: "GitLab admin token is required for API calls"
+  when: gitlab_admin_token | length == 0
+
+- name: Create GitLab users
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/users"
+    method: POST
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ item }}"
+    status_code: 201
+  loop: "{{ gitlab_users_list }}"
+  loop_control:
+    label: "{{ item.username | default(item.email) }}"
+  register: create_users_result
+  failed_when:
+    - create_users_result.status != 201
+    - "'has already been taken' not in create_users_result.content"
+    - "'already exists' not in create_users_result.content"
+  ignore_errors: yes
+  when: gitlab_users_list | length > 0

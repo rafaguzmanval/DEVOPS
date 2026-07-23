@@ -1,0 +1,19 @@
+- name: Create GitLab projects
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/projects"
+    method: POST
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ item }}"
+    status_code: 201
+  loop: "{{ gitlab_projects_list }}"
+  loop_control:
+    label: "{{ item.name | default(item.path) }}"
+  register: create_projects_result
+  failed_when:
+    - create_projects_result.status != 201
+    - "'has already been taken' not in create_projects_result.content"
+  ignore_errors: yes
+  when: gitlab_projects_list | length > 0
