@@ -1,0 +1,8 @@
+- name: Create backup directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - "{{ gitlab_backup_dir }}"
+    - "{{ gitlab_config_backup_dir }}"

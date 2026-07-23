@@ -1,0 +1,4 @@
+gitlab_container_name: "gitlab"
+gitlab_backup_dir: "/opt/gitlab/backups"
+gitlab_config_backup_dir: "/opt/gitlab/config-backup"
+gitlab_config_dir: "/etc/gitlab"

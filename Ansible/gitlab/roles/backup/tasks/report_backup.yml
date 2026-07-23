@@ -1,0 +1,8 @@
+- name: Report backup completion
+  ansible.builtin.debug:
+    msg:
+      - "========================================================"
+      - "GITLAB BACKUP COMPLETED"
+      - "Application backup: {{ gitlab_backup_dir }}"
+      - "Config backup: {{ gitlab_config_backup_dir }}"
+      - "========================================================"

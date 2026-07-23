@@ -1,0 +1,16 @@
+- name: Execute GitLab application backup
+  community.docker.docker_container_exec:
+    container: "{{ gitlab_container_name }}"
+    command: gitlab-backup create
+  register: backup_result
+  ignore_errors: yes
+
+- name: Check backup execution result
+  ansible.builtin.debug:
+    msg: "GitLab backup completed successfully"
+  when: backup_result.rc is defined and backup_result.rc == 0
+
+- name: Backup failed
+  ansible.builtin.debug:
+    msg: "GitLab backup failed with exit code {{ backup_result.rc }}"
+  when: backup_result.rc is defined and backup_result.rc != 0
