@@ -1,0 +1,10 @@
+- name: Revoke runner token
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/runners/{{ gitlab_runner_id }}"
+    method: DELETE
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+    status_code: 204
+  ignore_errors: true
+  no_log: true
+  when: gitlab_runner_id is defined

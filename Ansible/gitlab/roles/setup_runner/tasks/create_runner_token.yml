@@ -1,0 +1,24 @@
+- name: Create GitLab runner via API
+  ansible.builtin.uri:
+    url: "{{ gitlab_api_url }}/user/runners"
+    method: POST
+    headers:
+      PRIVATE-TOKEN: "{{ gitlab_admin_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      runner_type: instance_type
+      description: "{{ gitlab_runner_description }}"
+      run_untagged: true
+      tag_list: ["docker", "shared"]
+      locked: false
+      access_level: not_protected
+    status_code: 201
+  no_log: true
+  register: create_runner_result
+
+- name: Extract runner token and ID from API response
+  ansible.builtin.set_fact:
+    gitlab_runner_token: "{{ create_runner_result.json.token }}"
+    gitlab_runner_id: "{{ create_runner_result.json.id }}"
+  no_log: true

@@ -1,0 +1,23 @@
+- name: Create runner config directory
+  ansible.builtin.file:
+    path: "{{ gitlab_runner_config_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy GitLab Runner container
+  community.docker.docker_container:
+    name: "{{ gitlab_runner_container_name }}"
+    image: "{{ gitlab_runner_image }}"
+    state: started
+    restart_policy: unless-stopped
+    volumes:
+      - "{{ gitlab_runner_config_dir }}:/etc/gitlab-runner"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+- name: Wait for GitLab Runner container to be ready
+  community.docker.docker_container_info:
+    name: "{{ gitlab_runner_container_name }}"
+  register: runner_info
+  retries: 10
+  delay: 3
+  until: runner_info.exists and runner_info.container.State.Running
