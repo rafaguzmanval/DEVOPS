@@ -1,0 +1,11 @@
+- name: Copy GitLab configuration files
+  ansible.builtin.copy:
+    src: "{{ gitlab_config_dir }}/{{ item }}"
+    dest: "{{ gitlab_config_backup_dir }}/{{ item }}"
+    remote_src: true
+    mode: '0600'
+  loop:
+    - gitlab.rb
+    - gitlab-secrets.json
+  register: config_backup_result
+  ignore_errors: true

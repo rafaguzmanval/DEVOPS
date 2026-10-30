@@ -1,0 +1,10 @@
+---
+- name: GitLab Backup
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - create_backup_dirs.yml
+    - backup_application.yml
+    - backup_config.yml
+    - report_backup.yml
+  tags:
+    - backup
